@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>মডিউল-০৪: পেশাদার মূল্যায়ন পরীক্ষা</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Hind Siliguri', 'Inter', sans-serif; 
+            background-color: #f0f4f8; /* Softer background */
+        }
+        .answered { pointer-events: none; }
+
+        /* Custom styles for photo upload */
+        #photo-preview {
+            width: 128px; /* 8rem */
+            height: 128px; /* 8rem */
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #e0e7ff;
+            background-color: #eef2ff;
+        }
+        
+        input[type="file"]::file-selector-button {
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid #4f46e5;
+            background-color: #eef2ff;
+            color: #4f46e5;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        input[type="file"]::file-selector-button:hover {
+            background-color: #e0e7ff;
+        }
+
+        /* Print Styles for Certificate */
+        @media print {
+            body {
+                background-color: #ffffff;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #certificate-print-view, #certificate-print-view * {
+                visibility: visible;
+            }
+            #certificate-print-view {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                padding: 40px;
+                margin: 0;
+                border: 10px solid #4f46e5;
+                box-sizing: border-box;
+            }
+            #cert-header {
+                text-align: center;
+                border-bottom: 2px solid #6366f1;
+                padding-bottom: 10px;
+            }
+            #cert-title {
+                font-size: 28px;
+                font-weight: 700;
+                color: #312e81;
+            }
+            #cert-subtitle {
+                font-size: 20px;
+                color: #4338ca;
+            }
+            #cert-body {
+                margin-top: 50px;
+                text-align: center;
+            }
+            #cert-trainee-photo {
+                width: 150px;
+                height: 150px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 5px solid #a5b4fc;
+                margin: 0 auto 20px;
+            }
+            #cert-congrats {
+                font-size: 22px;
+                margin-bottom: 10px;
+            }
+            #cert-trainee-name {
+                font-size: 32px;
+                font-weight: 700;
+                color: #4f46e5;
+                margin-bottom: 30px;
+            }
+            #cert-score-details {
+                font-size: 24px;
+                margin-bottom: 10px;
+            }
+            #cert-score-final {
+                font-size: 30px;
+                font-weight: 700;
+                color: #16a34a;
+            }
+            #cert-percentage {
+                font-size: 26px;
+                font-weight: 600;
+                color: #15803d;
+                margin-bottom: 30px;
+            }
+            #cert-feedback {
+                font-size: 20px;
+                font-style: italic;
+                color: #555;
+            }
+            #cert-footer {
+                position: absolute;
+                bottom: 40px;
+                left: 0;
+                width: 100%;
+                text-align: center;
+                font-size: 14px;
+                color: #777;
+            }
+        }
+
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen py-10 px-4">
+
+    <main class="bg-white p-6 sm:p-8 rounded-xl shadow-xl w-full max-w-3xl mx-auto">
+
+        <!-- Screen 1: Welcome & Name Input -->
+        <div id="welcome-screen">
+            <div class="flex flex-col items-center">
+                <!-- Icon -->
+                <svg class="w-20 h-20 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mt-4 mb-6 text-center">মডিউল-০৪: পেশাদার মূল্যায়ন পরীক্ষা</h1>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Photo Upload -->
+                <div class="flex flex-col items-center space-y-4">
+                    <img id="photo-preview" src="https://placehold.co/128x128/eef2ff/4f46e5?text=Photo" alt="Trainee Photo Preview">
+                    <div>
+                        <label for="trainee-photo" class="block text-sm font-medium text-gray-700 mb-2 text-center">আপনার ছবি আপলোড করুন (ঐচ্ছিক):</label>
+                        <input type="file" id="trainee-photo" accept="image/*" class="w-full text-sm text-gray-500 file:cursor-pointer file:border file:border-solid file:border-indigo-600 file:bg-indigo-50 file:text-indigo-600 file:font-semibold file:py-2 file:px-4 file:rounded-lg file:hover:bg-indigo-100 transition-colors">
+                    </div>
+                </div>
+
+                <!-- Name Input -->
+                <div>
+                    <label for="trainee-name" class="block text-lg font-medium text-gray-700 mb-2">পরীক্ষার্থীর নাম লিখুন:</label>
+                    <input type="text" id="trainee-name" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="আপনার পুরো নাম">
+                    <p id="name-error" class="text-red-500 text-sm mt-1 hidden">অনুগ্রহ করে আপনার নাম লিখুন।</p>
+                </div>
+                
+                <button id="start-quiz-btn" class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold text-lg hover:bg-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5" /></svg>
+                    পরীক্ষা শুরু করুন (১০০ প্রশ্ন)
+                </button>
+            </div>
+        </div>
+
+        <!-- Screen 2: Quiz Questions (Initially Hidden) -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-6 border-b-2 border-indigo-100 pb-4 gap-2">
+                <h2 class="text-2xl font-bold text-indigo-800">অস্ত্র প্রশিক্ষণ কুইজ</h2>
+                <div class="flex items-center gap-3">
+                    <img id="quiz-trainee-photo" class="w-12 h-12 rounded-full object-cover border-2 border-indigo-300" alt="Trainee">
+                    <p class="text-lg">পরীক্ষার্থী: <span id="display-name" class="font-semibold text-indigo-700"></span></p>
+                </div>
+            </div>
+            
+            <div id="quiz-container" class="space-y-8">
+                <!-- 100 Questions will be dynamically injected here -->
+            </div>
+            
+            <button id="submit-quiz-btn" class="w-full bg-green-600 text-white p-3 rounded-lg font-semibold text-lg hover:bg-green-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 mt-8 flex items-center justify-center gap-2">
+                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                ফলাফল দেখুন
+            </button>
+        </div>
+
+        <!-- Screen 3: Results (Initially Hidden) -->
+        <div id="results-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">পরীক্ষার ফলাফল</h2>
+            
+            <div id="score-display" class="bg-gradient-to-br from-indigo-50 to-blue-50 p-6 rounded-lg shadow-inner mb-6">
+                <img id="result-trainee-photo" class="w-32 h-32 rounded-full object-cover border-4 border-indigo-300 mx-auto mb-4" alt="Trainee">
+                <p class="text-xl mb-2">প্রিয় <span class="font-bold text-indigo-700" id="result-trainee-name"></span>,</p>
+                <p class="text-3xl font-bold mb-2">আপনার স্কোর: <span id="score-text" class="text-green-600"></span></p>
+                <p class="text-2xl font-semibold mb-3 text-green-700"><span id="score-percentage"></span></p>
+                <p class="text-xl" id="score-feedback"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button id="print-score-btn" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.32 0c.662 0 1.18.568 1.12 1.227l-.229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m0 0a-10.06 10.06 0 0 1 6.54-2.181m6.54 2.181a-10.06 10.06 0 0 0-6.54-2.181m0 0a-10.06 10.06 0 0 0-6.54-2.181m13.08 0-11.32 0" /></svg>
+                    স্কোরকার্ড প্রিন্ট/PDF
+                </button>
+                <button id="restart-quiz-btn" class="w-full bg-gray-500 text-white p-3 rounded-lg font-semibold text-lg hover:bg-gray-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0 0-4.992 0" /></svg>
+                    পুনরায় পরীক্ষা দিন
+                </button>
+            </div>
+        </div>
+        
+        <!-- Powered by footer -->
+        <p class="text-center text-xs text-gray-500 mt-8">Powered by Mahfujul Islam</p>
+
+    </main>
+
+    <!-- Hidden Printable Certificate -->
+    <div id="certificate-print-view" class="hidden">
+        <div id="cert-header">
+            <h1 id="cert-title">মূল্যায়ন পরীক্ষার স্কোরকার্ড</h1>
+            <p id="cert-subtitle">মডিউল-০৪: অস্ত্র প্রশিক্ষণ</p>
+        </div>
+        <div id="cert-body">
+            <img id="cert-trainee-photo" src="https://placehold.co/150x150/eef2ff/4f46e5?text=Photo" alt="Trainee Photo">
+            <p id="cert-congrats">অভিনন্দন</p>
+            <p id="cert-trainee-name">পরীক্ষার্থীর নাম</p>
+            <p id="cert-score-details">আপনি মোট ১০০টি প্রশ্নের মধ্যে পেয়েছেন:</p>
+            <p id="cert-score-final">_</p>
+            <p id="cert-percentage">_</p>
+            <p id="cert-feedback">_</p>
+        </div>
+        <div id="cert-footer">
+            <p>Powered by Mahfujul Islam</p>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Global State ---
+        let currentScore = 0;
+        let traineeName = "";
+        let traineePhotoUrl = "https://placehold.co/128x128/eef2ff/4f46e5?text=Photo"; // Default placeholder
+        const totalQuestions = 100;
+
+        // --- THE 100 QUESTIONS ---
+        const allQuestions = [
+            // --- HATSAN Shotgun Basics (Questions 1-20) ---
+            // ##### CHANGE REQUESTED BY USER #####
+            { type: 'mcq', question: "১. পাম্প একশন শটগান কোন দেশের তৈরি?", options: ["তুরস্ক", "রাশিয়া", "আমেরিকা", "বাংলাদেশ"], correctAnswer: 2 }, // Changed from 0 to 2
+            { type: 'mcq', question: "২. পাম্প একশন শটগানের প্রস্তুতকারক কোম্পানির নাম কী?", options: ["HATSAN", "Beretta", "Remington", "BDP"], correctAnswer: 0 },
+            { type: 'mcq', question: "৩. শটগানের ব্যারেলের নিচের টিউবটিকে কী বলে?", options: ["ম্যাগাজিন টিউব", "গ্যাস টিউব", "চেম্বার", "ফোর এন্ড"], correctAnswer: 0 },
+            { type: 'mcq', question: "৪. শটগানের ম্যাগাজিন টিউবে সাধারণত কয়টি কার্তুজ ধরে?", options: ["৩টি", "৪টি", "৫টি", "৬টি"], correctAnswer: 1 },
+            { type: 'mcq', question: "৫. শটগানের চেম্বারে কয়টি কার্তুজ লোড করা হয়?", options: ["১টি", "২টি", "০টি", "৪টি"], correctAnswer: 0 },
+            { type: 'mcq', question: "৬. ম্যাগাজিন টিউবে ৪টি ও চেম্বারে ১টি মিলে মোট কয়টি কার্তুজ লোড হয়?", options: ["৪টি", "৬টি", "৫টি", "৭টি"], correctAnswer: 2 },
+            { type: 'mcq', question: "৭. পাম্প একশন শটগান কোন কোম্পানির তৈরি?", options: ["HATSAN", "BAF", "BGB", "ANSAR"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "৮. পাম্প একশন শটগানটি তুরস্কের HATSAN কোম্পানির তৈরি।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৯. শটগানের ম্যাগাজিন টিউবে ৫টি কার্তুজ লোড করা হয়।", correctAnswer: 1 },
+            { type: 'trueFalse', question: "১০. শটগানের চেম্বারে ১টি কার্তুজ লোড করা হয়।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "১১. শটগানের মোট লোডিং ক্ষমতা ৬ রাউন্ড।", correctAnswer: 1 },
+            { type: 'mcq', question: "১২. HATSAN কোন দেশের কোম্পানি?", options: ["তুরস্ক", "চীন", "জাপান", "জার্মানি"], correctAnswer: 0 },
+            { type: 'mcq', question: "১৩. পাম্প একশন শটগানের মোট কার্তুজ ধারণ ক্ষমতা কত?", options: ["৪+১ = ৫", "৫+১ = ৬", "৩+১ = ৪", "৪+০ = ৪"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "১৪. পাম্প একশন শটগান বাংলাদেশে তৈরি হয়।", correctAnswer: 1 },
+            { type: 'mcq', question: "১৫. কোন অস্ত্রটির ম্যাগাজিন টিউবে কার্তুজ লোড করা হয়?", options: ["পিস্তল", "রাইফেল", "পাম্প একশন শটগান", "মেশিন গান"], correctAnswer: 2 },
+            { type: 'trueFalse', question: "১৬. HATSAN একটি শটগান প্রস্তুতকারক কোম্পানি।", correctAnswer: 0 },
+            { type: 'mcq', question: "১৭. শটগান লোড করার সময় চেম্বারে কয়টি কার্তুজ দেওয়া হয়?", options: ["১টি", "২টি", "৩টি", "৪টি"], correctAnswer: 0 },
+            { type: 'mcq', question: "১৮. শটগান লোড করার সময় ম্যাগাজিন টিউবে কয়টি কার্তুজ দেওয়া হয়?", options: ["১টি", "২টি", "৩টি", "৪টি"], correctAnswer: 3 },
+            { type: 'trueFalse', question: "১৯. শটগানের মোট ধারণ ক্ষমতা ৫ রাউন্ড (৪+১)।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "২০. HATSAN কোম্পানি রাশিয়ায় অবস্থিত।", correctAnswer: 1 },
+
+            // --- Safety Catch (Questions 21-30) ---
+            { type: 'mcq', question: "২১. পাম্প একশন শটগানের সেফটি ক্যাচ 'Safe' অবস্থানে থাকলে কোনটি সঠিক?", options: ["লাল দাগ দেখা যায়", "লাল দাগ দেখা যায় না", "ট্রিগার চাপা যায়", "ফায়ার করা যায়"], correctAnswer: 1 },
+            { type: 'mcq', question: "২২. পাম্প একশন শটগানের সেফটি ক্যাচ 'Fire' অবস্থানে থাকলে কোনটি সঠিক?", options: ["লাল দাগ দেখা যায়", "লাল দাগ দেখা যায় না", "ট্রিগার চাপা যায় না", "ফায়ার করা যায় না"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "২৩. সেফটি ক্যাচে লাল দাগ দেখা গেলে অস্ত্র ফায়ারের জন্য প্রস্তুত।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "২৪. সেফটি ক্যাচে লাল দাগ দেখা না গেলে অস্ত্র 'Safe' বা নিরাপদ।", correctAnswer: 0 },
+            { type: 'mcq', question: "২৫. অস্ত্র কখন ফায়ার করা যায়?", options: ["সেফটি ক্যাচ Safe থাকলে", "সেফটি ক্যাচে লাল দাগ দেখা গেলে", "সেফটি ক্যাচে লাল দাগ দেখা না গেলে", "চেম্বারে গুলি না থাকলে"], correctAnswer: 1 },
+            { type: 'mcq', question: "২৬. অস্ত্র কখন নিরাপদ থাকে?", options: ["সেফটি ক্যাচ Fire থাকলে", "সেফটি ক্যাচে লাল দাগ দেখা গেলে", "সেফটি ক্যাচে লাল দাগ দেখা না গেলে", "চেম্বারে গুলি থাকলে"], correctAnswer: 2 },
+            { type: 'trueFalse', question: "২৭. সেফটি ক্যাচ 'Safe' থাকলে ট্রিগার চাপা যায় না।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "২৮. সেফটি ক্যাচ 'Fire' থাকলে ট্রিগার চাপা যায়।", correctAnswer: 0 },
+            { type: 'mcq', question: "২৯. পাম্প একশন শটগানের সেফটি ক্যাচের কোন অবস্থাটি ফায়ার নির্দেশ করে?", options: ["লাল দাগ দৃশ্যমান", "লাল দাগ অদৃশ্য", "সেফটি পিন ভিতরে", "সেফটি পিন বাইরে"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "৩০. সেফটি ক্যাচ 'Safe' অবস্থানে থাকলে লাল দাগ দেখা যায়।", correctAnswer: 1 },
+
+            // --- Cleaning (Questions 31-40) ---
+            { type: 'mcq', question: "৩১. শটগান পরিষ্কার করার জন্য ব্যবহৃত ফ্লানেল কাপড়ের (চিন্দি) আকার কত?", options: ["৩ ইঞ্চি x ১.৫ ইঞ্চি", "৪ ইঞ্চি x ২ ইঞ্চি", "২ ইঞ্চি x ২ ইঞ্চি", "৫ ইঞ্চি x ৩ ইঞ্চি"], correctAnswer: 1 },
+            { type: 'mcq', question: "৩২. 'চিন্দি' বা ফ্লানেল কাপড়ের সাইজ কোনটি?", options: ["৪'' x ২''", "৩'' x ২''", "২'' x ৪''", "৫'' x ১''"], correctAnswer: 0 },
+            { type: 'mcq', question: "৩৩. শটগান পরিষ্কার করার জন্য কোনটি ব্যবহৃত হয়?", options: ["ব্যারেল", "চিন্দি (ফ্লানেল)", "ট্রিগার", "বাট"], correctAnswer: 1 },
+            { type: 'mcq', question: "৩৪. ব্যারেল পরিষ্কার করার জন্য 'চিন্দি' কোথায় লাগাতে হয়?", options: ["ট্রিগারে", "ব্যারেল রডের ছিদ্রযুক্ত প্রান্তে", "ম্যাগাজিন টিউবে", "বাট-এ"], correctAnswer: 1 },
+            { type: 'trueFalse', question: "৩৫. শটগান পরিষ্কারের ফ্লানেল কাপড়ের আকার ৪ ইঞ্চি x ২ ইঞ্চি।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৩৬. শটগান পরিষ্কারের ফ্লানেল কাপড়ের আকার ২ ইঞ্চি x ৪ ইঞ্চি।", correctAnswer: 0 },
+            { type: 'mcq', question: "৩৭. অস্ত্র পরিষ্কার করার রডকে কী বলে?", options: ["ক্লিনিং রড", "ব্যারেল রড", "পুশ রড", "সেফটি রড"], correctAnswer: 1 }, // Assuming 'ব্যারেল রড' based on context
+            { type: 'trueFalse', question: "৩৮. ৪ ইঞ্চি লম্বা ও ২ ইঞ্চি চওড়া ফ্লানেল কাপড় পরিষ্কারের জন্য ব্যবহৃত হয়।", correctAnswer: 0 },
+            { type: 'mcq', question: "৩৯. অস্ত্র পরিষ্কারের কাজে ব্যবহৃত কাপড়ের টুকরাকে কী বলে?", options: ["চিন্দি", "স্লিং", "ব্যারেল", "ম্যাগাজিন"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "৪০. ব্যারেল রডের মাথায় 'চিন্দি' লাগাতে হয়।", correctAnswer: 0 },
+
+            // --- Firing Positions (Questions 41-55) ---
+            { type: 'mcq', question: "৪১. চিত্রে প্রদর্শিত সামরিক কায়দায় ফায়ারিং পজিশন মোট কয় প্রকার?", options: ["৩ প্রকার", "৪ প্রকার", "৫ প্রকার", "৬ প্রকার"], correctAnswer: 2 },
+            { type: 'mcq', question: "৪২. নিচের কোনটি সামরিক কায়দার ফায়ারিং পজিশন?", options: ["দাঁড়িয়ে অবস্থান", "হাঁটুগেড়ে অবস্থান", "শুয়ে অবস্থান", "উপরের সবগুলো"], correctAnswer: 3 },
+            { type: 'mcq', question: "৪৩. 'শুয়ে অবস্থান'-কে ইংরেজিতে কী বলে?", options: ["Standing Position", "Kneeling Position", "Prone Position", "Sitting Position"], correctAnswer: 2 },
+            { type: 'mcq', question: "৪৪. 'দাঁড়িয়ে অবস্থান' কোন ধরনের ফায়ারিং কায়দা?", options: ["সামরিক কায়দা", "অসামরিক কায়দা", "উভয়ই", "কোনোটিই নয়"], correctAnswer: 0 },
+            { type: 'mcq', question: "৪৫. 'হাঁটুগেড়ে অবস্থান' কোন ধরনের ফায়ারিং কায়দা?", options: ["সামরিক কায়দা", "অসামরিক কায়দা", "টহলের সময়", "আত্মরক্ষার সময়"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "৪৬. ফায়ারিং পজিশন মোট ৫ প্রকার দেখানো হয়েছে।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৪৭. 'শুয়ে অবস্থান' (Prone Position) একটি সামরিক ফায়ারিং কায়দা।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৪৮. 'বসে অবস্থান' (Sitting Position) একটি সামরিক ফায়ারিং কায়দা।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৪৯. 'হাঁটুগেড়ে অবস্থান'-কে ইংরেজিতে 'Kneeling Position' বলে।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৫০. 'দাঁড়িয়ে অবস্থান'-কে ইংরেজিতে 'Prone Position' বলে।", correctAnswer: 1 },
+            { type: 'mcq', question: "৫১. নিচের কোনটি সামরিক ফায়ারিং পজিশন?", options: ["বসে অবস্থান", "গাছের আড়ালে", "দেয়ালের আড়ালে", "জানালা দিয়ে"], correctAnswer: 0 },
+            { type: 'mcq', question: "৫২. চিত্রে প্রদর্শিত 'শুয়ে অবস্থান'-এর অপর নাম কী?", options: ["Prone Position", "Standing Position", "Cover Position", "Lying Position"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "৫৩. সামরিক কায়দায় ফায়ারিং পজিশন ৪ প্রকার।", correctAnswer: 1 },
+            { type: 'trueFalse', question: "৫৪. 'বসে অবস্থান'-কে 'Sitting Position' বলে।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৫৫. 'চিত হয়ে শুয়ে অবস্থান' একটি সামরিক কায়দা।", correctAnswer: 0 }, // Based on image 2
+
+            // --- Firing Principles & Rules (Questions 56-75) ---
+            { type: 'mcq', question: "৫৬. ফায়ারিং-এর মৌলিক নিয়মাবলীর মধ্যে কোনটি অন্তর্ভুক্ত **নয়**?", options: ["লক্ষ্যবস্তুর উপর দৃষ্টি রাখা", "নিঃশ্বাস বন্ধ রাখা", "চোখ বন্ধ করে ট্রিগার চাপা", "ট্রিগার আস্তে আস্তে চাপ দেওয়া"], correctAnswer: 2 },
+            { type: 'mcq', question: "৫৭. 'গ্রুপিং ফায়ার' (Grouping Fire) এর প্রধান উদ্দেশ্য কী?", options: ["দ্রুত ফায়ার করা", "অস্ত্রের কার্যকরী দূরত্ব পরীক্ষা করা", "অস্ত্রের নিশানা ঠিক আছে কিনা তা পরীক্ষা করা", "একসাথে অনেকে ফায়ার করা"], correctAnswer: 2 },
+            { type: 'mcq', question: "৫৮. 'জিরোয়িং' (Zeroing) বলতে কী বোঝায়?", options: ["অস্ত্র পরিষ্কার করা", "অস্ত্রের সেফটি ক্যাচ লাগানো", "অস্ত্রের দৃষ্টিশক্তি (sight) ও গুলির লক্ষ্যবিন্দু এক লাইনে আনা", "অন্ধকারে ফায়ার করা"], correctAnswer: 2 },
+            { type: 'mcq', question: "৫৯. অ্যাপ্লিকেশন ফায়ার (Application Fire) সাধারণত কোন অবস্থান থেকে করা হয়?", options: ["দাঁড়িয়ে", "শুয়ে", "আড় (Cover) নিয়ে", "চলাফেরা করে"], correctAnswer: 2 },
+            { type: 'mcq', question: "৬০. ফায়ারিং রেঞ্জে অবশ্যই পালনীয় নিয়ম কোনটি?", options: ["ফায়ারিং অফিসারের নির্দেশাবলী মনোযোগ দিয়ে শোনা", "নিজের ইচ্ছামত গুলি ভরা", "অস্ত্র বন্ধুদের দিকে তাক করা", "গুলির শব্দে কানে আঙুল দেওয়া"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "৬১. ফায়ারিং-এর সময় নিঃশ্বাস বন্ধ রাখতে হয়।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৬২. ফায়ারিং-এর সময় ট্রিগার এক ঝটকায় চাপ দিতে হয়।", correctAnswer: 1 },
+            { type: 'mcq', question: "৬৩. ট্রিগার কীভাবে চাপতে হয়?", options: ["দ্রুত", "এক ঝটকায়", "আস্তে আস্তে", "খুব জোরে"], correctAnswer: 2 },
+            { type: 'trueFalse', question: "৬৪. 'গ্রুপিং' অর্থ অস্ত্রের নিশানা ঠিক আছে কিনা তা পরীক্ষা করা।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৬৫. 'জিরোয়িং' অর্থ অস্ত্র পরিষ্কার করা।", correctAnswer: 1 },
+            { type: 'trueFalse', question: "৬৬. অ্যাপ্লিকেশন ফায়ার খোলা মাঠ থেকে করা হয়।", correctAnswer: 1 },
+            { type: 'mcq', question: "৬৭. 'আড়' (Cover) নিয়ে যে ফায়ার করা হয় তাকে কী বলে?", options: ["গ্রুপিং ফায়ার", "জিরোয়িং", "অ্যাপ্লিকেশন ফায়ার", "মৌলিক ফায়ার"], correctAnswer: 2 },
+            { type: 'trueFalse', question: "৬৮. ফায়ারিং রেঞ্জে অফিসারের আদেশ মেনে চলতে হয়।", correctAnswer: 0 },
+            { type: 'mcq', question: "৬৯. অস্ত্রের দৃষ্টিশক্তি ও লক্ষ্যবিন্দু এক লাইনে আনার প্রক্রিয়াকে কী বলে?", options: ["গ্রুপিং", "জিরোয়িং", "লোডিং", "ক্লিনিং"], correctAnswer: 1 },
+            { type: 'trueFalse', question: "৭০. ফায়ারিং-এর সময় লক্ষ্যবস্তুর উপর দৃষ্টি রাখতে হয়।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৭১. ফায়ারিং রেঞ্জে অস্ত্র নিয়ে দৌড়ানো যায়।", correctAnswer: 1 },
+            { type: 'trueFalse', question: "৭২. ফায়ারিং অফিসারের অনুমতি ছাড়া গুলি ভরা যাবে না।", correctAnswer: 0 },
+            { type: 'mcq', question: "৭৩. ফায়ারিং-এর একটি মৌলিক নিয়ম হলো:", options: ["দ্রুত ট্রিগার চাপা", "নিঃশ্বাস চালু রাখা", "নিঃশ্বাস বন্ধ রাখা", "কথা বলা"], correctAnswer: 2 },
+            { type: 'trueFalse', question: "৭৪. অ্যাপ্লিকেশন ফায়ার হলো আড়াল থেকে ফায়ার করা।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৭৫. অস্ত্রের নিশানা পরীক্ষার জন্য 'জিরোয়িং' করা হয়।", correctAnswer: 1 }, // Grouping is for checking
+
+            // --- Ansar & VDP General Info (Questions 76-100) ---
+            { type: 'mcq', question: "৭৬. নিচের কোনটি বাংলাদেশ আনসার ও ভিডিপি বাহিনীতে ব্যবহৃত প্রচলিত অস্ত্রের তালিকাভুক্ত **নয়**?", options: ["৭.৬২ মিমি পিস্তল", "পাম্প একশন শটগান", "৩০ মিমি মর্টার", "রকেট লঞ্চার"], correctAnswer: 3 },
+            { type: 'mcq', question: "৭৭. অস্ত্র প্রশিক্ষণের মূল উদ্দেশ্য কোনটি?", options: ["নিষ্ঠার সাথে দায়িত্ব পালন", "শুধুমাত্র দাঙ্গা দমন", "আত্মবিশ্বাস বৃদ্ধি", "আইন-শৃঙ্খলা রক্ষাকারী বাহিনীর সহায়ক শক্তি হিসাবে কাজ করা"], correctAnswer: 3 },
+            { type: 'mcq', question: "৭৮. আনসার ও ভিডিপি সদস্যরা কোন পরিস্থিতিতে অস্ত্র ব্যবহার করতে পারেন?", options: ["ব্যক্তিগত আত্মরক্ষা", "সরকারি সম্পদ রক্ষা", "দাঙ্গা দমনে আইনানুগ আদেশ", "উপরের সবগুলো"], correctAnswer: 3 },
+            { type: 'trueFalse', question: "৭৯. ৭.৬২ মিমি পিস্তল আনসার ও ভিডিপি বাহিনীতে ব্যবহৃত হয়।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৮০. ৭.৬২ মিমি রাইফেল আনসার ও ভিডিপি বাহিনীতে ব্যবহৃত হয়।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৮১. ৭.৬২ মিমি এস এম জি আনসার ও ভিডিপি বাহিনীতে ব্যবহৃত হয়।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৮২. লাইট মেশিন গান (এলএমজি) আনসার ও ভিডিপি বাহিনীতে ব্যবহৃত হয়।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৮৩. ৩০ মিমি মর্টার আনসার ও ভিডিপি বাহিনীতে ব্যবহৃত হয়।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৮৪. 'গ্রেনেড' আনসার ও ভিডিপি বাহিনীতে ব্যবহৃত অস্ত্রের তালিকায় আছে।", correctAnswer: 0 }, // Based on list
+            { type: 'trueFalse', question: "৮৫. সিগন্যাল পিস্তল আনসার ও ভিডিপি বাহিনীতে ব্যবহৃত হয়।", correctAnswer: 0 },
+            { type: 'mcq', question: "৮৬. আনসার ও ভিডিপির সদস্যদের অস্ত্র প্রশিক্ষণের উদ্দেশ্য কী?", options: ["অস্ত্র পরিচালনায় দক্ষতা অর্জন", "আত্মবিশ্বাস বাড়ানো", "আইন-শৃঙ্খলা রক্ষায় সহায়ক হওয়া", "সবগুলো সঠিক"], correctAnswer: 3 },
+            { type: 'mcq', question: "৮৭. কোন পরিস্থিতিতে আনসার সদস্যরা অস্ত্র ব্যবহার করতে পারেন?", options: ["ব্যক্তিগত আক্রোশে", "সরকারি সম্পদ রক্ষার্থে", "যেকোনো সময়", "ভয় দেখাতে"], correctAnswer: 1 },
+            { type: 'mcq', question: "৮৮. আইনানুগ আদেশ পেলে আনসার সদস্যরা কীসে অংশ নিতে পারেন?", options: ["দাঙ্গা দমনে", "নির্বাচনে", "খেলাধুলায়", "নির্মাণ কাজে"], correctAnswer: 0 },
+            { type: 'mcq', question: "৮৯. অস্ত্র ব্যবহারের অন্যতম পরিস্থিতি কোনটি?", options: ["ব্যক্তিগত আত্মরক্ষা", "সরকারি সম্পদ ও জননিরাপত্তা", "উভয়ই", "কোনোটিই নয়"], correctAnswer: 2 },
+            { type: 'trueFalse', question: "৯০. আনসার সদস্যরা জরুরি পরিস্থিতিতে অস্ত্র ব্যবহার করতে পারেন।", correctAnswer: 0 },
+            { type: 'mcq', question: "৯১. আনসার ও ভিডিপির প্রশিক্ষণের বিষয়বস্তু কোনটি?", options: ["অস্ত্র সম্পর্কিত প্রশিক্ষণ", "ড্রিল", "উভয়ই", "শুধুমাত্র ড্রিল"], correctAnswer: 2 },
+            { type: 'trueFalse', question: "৯২. আনসার ও ভিডিপি একটি প্রতিরক্ষা বাহিনী।", correctAnswer: 0 }, // Based on "প্রতিরক্ষা ব্যবস্থা"
+            { type: 'mcq', question: "৯৩. প্রশিক্ষণের মাধ্যমে সদস্যরা কীসে দক্ষ হন?", options: ["অস্ত্র চালনায়", "অস্ত্র মেরামতে", "অস্ত্র বিক্রিতে", "অস্ত্র তৈরিতে"], correctAnswer: 0 },
+            { type: 'trueFalse', question: "৯৪. আনসার সদস্যরা ব্যক্তিগত সম্পদ রক্ষায় অস্ত্র ব্যবহার করতে পারেন।", correctAnswer: 1 }, // 'ব্যক্তিগত আত্মরক্ষা' is listed, but 'ব্যক্তিগত সম্পদ' is not explicitly. 'সরকারি সম্পদ' is. This is tricky. Let's say False based on the text.
+            { type: 'trueFalse', question: "৯৫. সরকারি সম্পদ রক্ষায় আনসার সদস্যরা অস্ত্র ব্যবহার করতে পারেন।", correctAnswer: 0 },
+            { type: 'mcq', question: "৯৬. নিচের কোনটি আনসার ও ভিডিপির ব্যবহৃত অস্ত্র?", options: ["৭.৬২ মিমি রাইফেল", "৩০ মিমি মর্টার", "এলএমজি", "সবগুলো"], correctAnswer: 3 },
+            { type: 'trueFalse', question: "৯৭. আনসার সদস্যরা আইন-শৃঙ্খলা রক্ষায় সহায়ক শক্তি হিসেবে কাজ করে।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "৯৮. 'আদেশ পালন' অস্ত্র ব্যবহারের শর্ত নয়।", correctAnswer: 1 },
+            { type: 'trueFalse', question: "৯৯. আনসার সদস্যরা আত্মরক্ষার জন্য অস্ত্র ব্যবহার করতে পারেন।", correctAnswer: 0 },
+            { type: 'trueFalse', question: "১০০. আনসার ও ভিডিপি বাহিনীতে 'রকেট লঞ্চার' ব্যবহৃত হয়।", correctAnswer: 1 },
+        ];
+        
+        // --- DOM Elements ---
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        
+        const nameInput = document.getElementById('trainee-name');
+        const nameError = document.getElementById('name-error');
+        const photoInput = document.getElementById('trainee-photo');
+        const photoPreview = document.getElementById('photo-preview');
+
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const submitQuizBtn = document.getElementById('submit-quiz-btn');
+        const restartQuizBtn = document.getElementById('restart-quiz-btn');
+        const printScoreBtn = document.getElementById('print-score-btn');
+        
+        const quizContainer = document.getElementById('quiz-container');
+        const displayName = document.getElementById('display-name');
+        const quizTraineePhoto = document.getElementById('quiz-trainee-photo');
+        
+        const scoreDisplay = document.getElementById('score-display');
+        const resultTraineePhoto = document.getElementById('result-trainee-photo');
+        const resultTraineeName = document.getElementById('result-trainee-name');
+        const scoreText = document.getElementById('score-text');
+        const scorePercentage = document.getElementById('score-percentage');
+        const scoreFeedback = document.getElementById('score-feedback');
+
+        // --- Photo Upload Handler ---
+        photoInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    traineePhotoUrl = e.target.result;
+                    photoPreview.src = traineePhotoUrl;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- Function to build the quiz HTML ---
+        function buildQuiz() {
+            currentScore = 0;
+            quizContainer.innerHTML = '';
+            
+            allQuestions.forEach((item, questionIndex) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'border-b border-gray-200 pb-6';
+                
+                const questionText = document.createElement('p');
+                questionText.className = 'text-lg sm:text-xl font-semibold text-gray-800 mb-4';
+                questionText.innerHTML = item.question; // Full question with number
+                questionDiv.appendChild(questionText);
+
+                const optionsContainer = document.createElement('div');
+                optionsContainer.id = `q-container-${questionIndex}`;
+                
+                if (item.type === 'mcq') {
+                    optionsContainer.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                    item.options.forEach((option, optionIndex) => {
+                        const button = document.createElement('button');
+                        button.className = 'option-btn w-full text-left p-3 rounded-lg border-2 border-gray-300 bg-white hover:bg-indigo-50 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-300';
+                        button.textContent = option;
+                        button.dataset.question = questionIndex;
+                        button.dataset.option = optionIndex;
+                        optionsContainer.appendChild(button);
+                    });
+                } else if (item.type === 'trueFalse') {
+                    optionsContainer.className = 'grid grid-cols-2 gap-3';
+                    const options = ["সত্য", "মিথ্যা"];
+                    options.forEach((option, optionIndex) => {
+                        const button = document.createElement('button');
+                        button.className = 'option-btn w-full text-center p-3 rounded-lg border-2 border-gray-300 bg-white hover:bg-indigo-50 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-300';
+                        button.textContent = option;
+                        button.dataset.question = questionIndex;
+                        button.dataset.option = optionIndex; // 0 for True, 1 for False
+                        optionsContainer.appendChild(button);
+                    });
+                }
+
+                questionDiv.appendChild(optionsContainer);
+
+                const resultText = document.createElement('p');
+                resultText.id = `result-${questionIndex}`;
+                resultText.className = 'mt-4 text-lg font-medium hidden';
+                questionDiv.appendChild(resultText);
+
+                quizContainer.appendChild(questionDiv);
+            });
+        }
+
+        // --- Function to handle answer clicks ---
+        function handleAnswerClick(event) {
+            const clickedButton = event.target.closest('.option-btn');
+            if (!clickedButton) return;
+
+            const questionIndex = parseInt(clickedButton.dataset.question);
+            const selectedOptionIndex = parseInt(clickedButton.dataset.option);
+            
+            const questionData = allQuestions[questionIndex];
+            const correctOptionIndex = questionData.correctAnswer;
+            const resultText = document.getElementById(`result-${questionIndex}`);
+            const optionsContainer = document.getElementById(`q-container-${questionIndex}`);
+
+            optionsContainer.classList.add('answered'); // Mark as answered
+
+            const allOptionButtons = optionsContainer.querySelectorAll('.option-btn');
+            allOptionButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-indigo-50');
+            });
+
+            if (selectedOptionIndex === correctOptionIndex) {
+                // Correct
+                currentScore++;
+                clickedButton.classList.remove('border-gray-300');
+                clickedButton.classList.add('bg-green-100', 'border-green-500', 'ring-2', 'ring-green-400');
+                resultText.textContent = 'সঠিক উত্তর!';
+                resultText.className = 'mt-4 text-lg font-bold text-green-600 block';
+            } else {
+                // Incorrect
+                clickedButton.classList.remove('border-gray-300');
+                clickedButton.classList.add('bg-red-100', 'border-red-500', 'ring-2', 'ring-red-400');
+                
+                // Highlight correct answer
+                allOptionButtons[correctOptionIndex].classList.remove('border-gray-300');
+                allOptionButtons[correctOptionIndex].classList.add('bg-green-100', 'border-green-500');
+
+                let correctText = "";
+                if (questionData.type === 'mcq') {
+                    correctText = questionData.options[correctOptionIndex];
+                } else {
+                    correctText = correctOptionIndex === 0 ? "সত্য" : "মিথ্যা";
+                }
+                resultText.innerHTML = `ভুল উত্তর। <br>সঠিক উত্তর: <span class="font-bold">${correctText}</span>`;
+                resultText.className = 'mt-4 text-lg font-medium text-red-600 block';
+            }
+        }
+
+        // --- Event Listeners ---
+        startQuizBtn.addEventListener('click', () => {
+            traineeName = nameInput.value.trim();
+            if (traineeName === "") {
+                nameError.classList.remove('hidden');
+            } else {
+                nameError.classList.add('hidden');
+                displayName.textContent = traineeName;
+                quizTraineePhoto.src = traineePhotoUrl;
+                
+                buildQuiz(); // Build the quiz
+                welcomeScreen.classList.add('hidden');
+                resultsScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+            }
+        });
+
+        quizContainer.addEventListener('click', handleAnswerClick);
+
+        submitQuizBtn.addEventListener('click', () => {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            let percentage = (currentScore / totalQuestions) * 100;
+            let feedback = "";
+            if (percentage >= 90) {
+                feedback = "চমৎকার! আপনার প্রস্তুতি খুবই ভালো।";
+            } else if (percentage >= 70) {
+                feedback = "ভালো করেছেন। তবে আরও উন্নতির সুযোগ আছে।";
+            } else if (percentage >= 50) {
+                feedback = "আপনাকে আরও অনুশীলন করতে হবে।";
+            } else {
+                feedback = "আপনার প্রস্তুতি যথেষ্ট নয়।";
+            }
+            
+            // Populate results screen
+            resultTraineePhoto.src = traineePhotoUrl;
+            resultTraineeName.textContent = traineeName;
+            scoreText.textContent = `${totalQuestions} এর মধ্যে ${currentScore}`;
+            scorePercentage.textContent = `(${percentage.toFixed(0)}%)`;
+            scoreFeedback.textContent = feedback;
+
+            // Populate printable certificate
+            document.getElementById('cert-trainee-photo').src = traineePhotoUrl;
+            document.getElementById('cert-trainee-name').textContent = traineeName;
+            document.getElementById('cert-score-final').textContent = `${totalQuestions} এর মধ্যে ${currentScore}`;
+            document.getElementById('cert-percentage').textContent = `(${percentage.toFixed(0)}%)`;
+            document.getElementById('cert-feedback').textContent = feedback;
+        });
+
+        printScoreBtn.addEventListener('click', () => {
+            window.print();
+        });
+
+        restartQuizBtn.addEventListener('click', () => {
+            // Go back to welcome screen
+            resultsScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            // Reset photo and name for next attempt
+            nameInput.value = ''; 
+            traineePhotoUrl = "https://placehold.co/128x128/eef2ff/4f46e5?text=Photo";
+            photoPreview.src = traineePhotoUrl;
+            photoInput.value = null; // Clear file input
+        });
+
+    </script>
+</body>
+</html>
